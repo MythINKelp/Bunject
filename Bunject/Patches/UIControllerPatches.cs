@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using Bunject.Dialogue;
+using Bunburrows;
 using Dialogue;
 using HarmonyLib;
 using Items;
@@ -14,7 +15,7 @@ namespace Bunject.Patches.UIControllerPatches
   [HarmonyPatch(typeof(UIController), "DisplayDialogue")]
   internal class ConvertToCustomDialoguePatch
   {
-    static bool Prefix(ref DialogueObject dialogue)
+    private static bool Prefix(ref DialogueObject dialogue)
     {
       // Filter out custom dialogue from regular dialogue
       if (dialogue is CustomDialogueObject)
@@ -57,9 +58,9 @@ namespace Bunject.Patches.UIControllerPatches
   internal class CustomDialogueLocalizationPatch
   {
     // Prevent localization from causing issues with custom dialogues
-    static MethodInfo getLanguageLocalizationObjectLoadedIn = typeof(AssetsManager).GetProperty("LanguageLocalizationObjectLoadedIn").GetGetMethod();
+    private static MethodInfo getLanguageLocalizationObjectLoadedIn = typeof(AssetsManager).GetProperty("LanguageLocalizationObjectLoadedIn").GetGetMethod();
 
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
       int stage = 0;
       foreach (var instruction in instructions)
@@ -105,9 +106,9 @@ namespace Bunject.Patches.UIControllerPatches
   [HarmonyPatch(typeof(UIController), "DoDialogueLineEffects")]
   internal class DoDialogueLineEffectsPatch
   {
-    static MethodInfo enableItemIcon = AccessTools.Method(typeof(UIController), "EnableItemIcon");
+    private static MethodInfo enableItemIcon = AccessTools.Method(typeof(UIController), "EnableItemIcon");
 
-    static void Postfix(DialogueLine dialogueLine)
+    private static void Postfix(DialogueLine dialogueLine)
     {
       if (dialogueLine is CustomDialogueLine)
       {
@@ -153,9 +154,40 @@ namespace Bunject.Patches.UIControllerPatches
       }
     }
 
-    static void EnableItemIcon(Item item)
+    private static void EnableItemIcon(Item item)
     {
       enableItemIcon.Invoke(GameManager.UIController, new object[] { item, true });
+    }
+  }
+  
+  [HarmonyPatch(typeof(UIController), nameof(UIController.UpdateUIStyle))]
+  internal class UpdateUIStylePatches
+  {
+    // Prevent the speechbubble icon from turning into a trap icon
+    private static void Postfix(UIController __instance, BunburrowStyle bunburrowStyle)
+    {
+      var uiItemControllers = Traverse.Create(__instance).Field<ItemListOf<UIItemController>>("uiItemControllers").Value;
+      var listOfStyles = AssetsManager.BunburrowsListOfStyles;
+      Sprite talkSprite;
+      if (bunburrowStyle == listOfStyles.Temple)
+      {
+        talkSprite = AssetsManager.BunburrowsListOfStyles.Temple.TileSets.UIItemsSprites[Item.Talk];
+      }
+      else if ((bunburrowStyle == listOfStyles.Hell)
+            || (bunburrowStyle == listOfStyles.PinkHell)
+            || (bunburrowStyle == listOfStyles.AquaticHell)
+            || (bunburrowStyle == listOfStyles.HayHell)
+            || (bunburrowStyle == listOfStyles.GhostlyHell)
+            || (bunburrowStyle == listOfStyles.PurpleHell)
+            || (bunburrowStyle == listOfStyles.HellTemple))
+      {
+        talkSprite = AssetsManager.BunburrowsListOfStyles.HellTemple.TileSets.UIItemsSprites[Item.Talk];
+      }
+      else
+      {
+        talkSprite = AssetsManager.BunburrowsListOfStyles[Bunburrow.Pink].TileSets.UIItemsSprites[Item.Talk];
+      }
+      uiItemControllers[Item.Talk].UpdateUIStyle(talkSprite, bunburrowStyle.TileSets.UICounterBackgroundSprite);
     }
   }
 }

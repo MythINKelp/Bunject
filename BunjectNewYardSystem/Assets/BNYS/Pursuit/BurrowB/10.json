@@ -1,10 +1,37 @@
 {
     "Name": "Abode of a God",
     "Style": "HellTemple",
-    "Tools": 
-    {
-        "Pickaxes": 4
-    },
     "IsTemple": false,
-    "IsHell": true 
+    "IsHell": true,
+    "Dialogues": [
+        {
+            "Name": "SoClose",
+            "Lines": [
+                {
+                    "Headshot": "PaqueretteSad",
+                    "Content": "Stuck? Here?"
+                },
+                {
+                    "Headshot": "PaqueretteSad",
+                    "Content": "But I'm so close!"
+                },
+                {
+                    "Headshot": "PaqueretteThinking",
+                    "Content": "Hmmm..."
+                },
+                {
+                    "Headshot": "PaqueretteHappy",
+                    "Content": "Just kidding!"
+                },
+                {
+                    "Headshot": "PaqueretteHappy",
+                    "Content": "These walls won't stop me and my <color=$bunburrowColor>four pickaxes</color> <size=$iconFontSize><sprite name=$pickaxe></size>!",
+                    "Tools": {
+                        "Pickaxes": 4
+                    }
+                }
+            ],
+            "ShouldOnlyPlayOnce": true
+        }
+    ]
 }

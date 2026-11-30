@@ -1,6 +1,7 @@
 ﻿using Bunburrows;
 using Bunject.Internal;
 using Bunject.Map;
+using Computer.Opheline.Filters.Bunburrow;
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
@@ -151,6 +152,18 @@ namespace Bunject.Patches.BunburrowExtensionPatches
         {
           __result = false;
         }
+      }
+    }
+  }
+
+  [HarmonyPatch(typeof(BunburrowExtension), nameof(BunburrowExtension.ToValidBunburrowFilter))]
+  internal class ToValidBunburrowFilterPatch
+  {
+    private static void Postfix(ref BunburrowFilter __result)
+    {
+      if (__result == BunburrowFilter.None)
+      {
+        __result = BunburrowFilter.Void;
       }
     }
   }

@@ -34,7 +34,7 @@ namespace Bunject.Patches.InventoryPatches
             if (instruction.opcode == OpCodes.Ldc_I4_0)
             {
               yield return new CodeInstruction(OpCodes.Ldarg_1);
-              yield return CodeInstruction.Call(typeof(HandleLevelResetPatch), nameof(GiveDialogueTools));
+              yield return CodeInstruction.Call(typeof(HandleLevelResetPatch), nameof(GiveAllDialogueTools));
               stage++;
             }
             break;
@@ -44,29 +44,54 @@ namespace Bunject.Patches.InventoryPatches
     }
 
     // Add tools to the player's inventory based on what dialogues were seen
-    private static void GiveDialogueTools(Level level)
+    private static void GiveAllDialogueTools(Level level)
     {
       if (level.BaseData is ModLevelObject)
       {
-        var traverse = Traverse.Create(GameManager.Inventory);
         var modLevel = (ModLevelObject)level.BaseData;
         foreach (DialogueObject dialogue in modLevel.Dialogues)
         {
           if (GameManager.GeneralProgression.PlayedOneShotDialogues.ContainsEquatable(dialogue.name))
           {
-            foreach (DialogueLine dialogueLine in dialogue.DialogueLines)
+            GiveDialogueTools(dialogue);
+          }
+        }
+        if (modLevel.OphelineDialogues != null)
+        {
+          foreach (NPCDialogueObject ophelineDialogue in modLevel.OphelineDialogues)
+          {
+            if (GameManager.GeneralProgression.PlayedOphelineDialogues.ContainsEquatable(ophelineDialogue.name))
             {
-              if (dialogueLine is CustomDialogueLine)
-              {
-                var customDialogueLine = (CustomDialogueLine)dialogueLine;
-                var tools = customDialogueLine.Tools;
-                traverse.Property("NumberOfTraps").SetValue(GameManager.Inventory.NumberOfTraps + tools.Traps);
-                traverse.Property("NumberOfPickaxes").SetValue(GameManager.Inventory.NumberOfPickaxes + tools.Pickaxes);
-                traverse.Property("NumberOfShovels").SetValue(GameManager.Inventory.NumberOfShovels + tools.Shovels);
-                traverse.Property("NumberOfCarrots").SetValue(GameManager.Inventory.NumberOfCarrots + tools.Carrots);
-              }
+              GiveDialogueTools(ophelineDialogue);
             }
           }
+        }
+        if (modLevel.HerbeDialogues != null)
+        {
+          foreach (NPCDialogueObject herbeDialogue in modLevel.HerbeDialogues)
+          {
+            if (GameManager.GeneralProgression.PlayedHerbeDialogues.ContainsEquatable(herbeDialogue.name))
+            {
+              GiveDialogueTools(herbeDialogue);
+            }
+          }
+        }
+      }
+    }
+
+    private static void GiveDialogueTools(DialogueObject dialogue)
+    {
+      var traverse = Traverse.Create(GameManager.Inventory);
+      foreach (var dialogueLine in dialogue.DialogueLines)
+      {
+        if (dialogueLine is CustomDialogueLine)
+        {
+          var customDialogueLine = (CustomDialogueLine)dialogueLine;
+          var tools = customDialogueLine.Tools;
+          traverse.Property("NumberOfTraps").SetValue(GameManager.Inventory.NumberOfTraps + tools.Traps);
+          traverse.Property("NumberOfPickaxes").SetValue(GameManager.Inventory.NumberOfPickaxes + tools.Pickaxes);
+          traverse.Property("NumberOfShovels").SetValue(GameManager.Inventory.NumberOfShovels + tools.Shovels);
+          traverse.Property("NumberOfCarrots").SetValue(GameManager.Inventory.NumberOfCarrots + tools.Carrots);
         }
       }
     }

@@ -39,45 +39,74 @@ namespace Bunject.Patches.PaqueretteItemExtensionPatches
     {
       foreach (DialogueObject dialogue in level.Dialogues)
       {
-        if (GameManager.GeneralProgression.PlayedOneShotDialogues.ContainsEquatable(dialogue.name))
+        if (GameManager.GeneralProgression.PlayedOneShotDialogues.ContainsEquatable(dialogue.name)
+            && CheckForItemsInDialogue(dialogue, item))
         {
-          foreach (DialogueLine dialogueLine in dialogue.DialogueLines)
+          return true;
+        }
+      }
+      if (level.OphelineDialogues != null)
+      {
+        foreach (NPCDialogueObject ophelineDialogue in level.OphelineDialogues)
+        {
+          if (GameManager.GeneralProgression.PlayedOphelineDialogues.ContainsEquatable(ophelineDialogue.name)
+              && CheckForItemsInDialogue(ophelineDialogue, item))
           {
-            if (dialogueLine is CustomDialogueLine)
-            {
-              var customDialogueLine = (CustomDialogueLine)dialogueLine;
-              var tools = customDialogueLine.Tools;
-              switch (item)
+            return true;
+          }
+        }
+      }
+      if (level.HerbeDialogues != null)
+      {
+        foreach (NPCDialogueObject herbeDialogue in level.HerbeDialogues)
+        {
+          if (GameManager.GeneralProgression.PlayedHerbeDialogues.ContainsEquatable(herbeDialogue.name)
+              && CheckForItemsInDialogue(herbeDialogue, item))
+          {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    
+    static bool CheckForItemsInDialogue(DialogueObject dialogue, Item item)
+    {
+      foreach (var dialogueLine in dialogue.DialogueLines)
+      {
+        if (dialogueLine is CustomDialogueLine)
+        {
+          var customDialogueLine = (CustomDialogueLine)dialogueLine;
+          var tools = customDialogueLine.Tools;
+          switch (item)
+          {
+            case Item.Trap:
+              if (tools.Traps > 0)
               {
-                case Item.Trap:
-                  if (tools.Traps > 0)
-                  {
-                    return true;
-                  }
-                  break;
-
-                case Item.Pickaxe:
-                  if (tools.Pickaxes > 0)
-                  {
-                    return true;
-                  }
-                  break;
-
-                case Item.Shovel:
-                  if (tools.Shovels > 0)
-                  {
-                    return true;
-                  }
-                  break;
-                  
-                case Item.Carrot:
-                  if (tools.Carrots > 0)
-                  {
-                    return true;
-                  }
-                  break;
+                return true;
               }
-            }
+              break;
+
+            case Item.Pickaxe:
+              if (tools.Pickaxes > 0)
+              {
+                return true;
+              }
+              break;
+
+            case Item.Shovel:
+              if (tools.Shovels > 0)
+              {
+                return true;
+              }
+              break;
+              
+            case Item.Carrot:
+              if (tools.Carrots > 0)
+              {
+                return true;
+              }
+              break;
           }
         }
       }
